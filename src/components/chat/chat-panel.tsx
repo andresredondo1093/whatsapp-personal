@@ -3,6 +3,7 @@
 import { MessageSquare } from "lucide-react";
 import { useCallback, useState } from "react";
 
+import { useChatStore } from "@/stores/chat-store";
 import type { Conversation, Message } from "@/types/chat";
 
 import { ChatHeader } from "./chat-header";
@@ -16,7 +17,7 @@ interface ChatPanelProps {
 
 export function ChatPanel({ conversation, onBack }: ChatPanelProps) {
   const [localMessages, setLocalMessages] = useState<Record<string, Message[]>>({});
-  const [aiStatus, setAiStatus] = useState<Record<string, boolean>>({});
+  const { aiStatus, setAiStatus } = useChatStore();
 
   const conversationMessages = conversation
     ? [...conversation.messages, ...(localMessages[conversation.id] ?? [])]
@@ -49,9 +50,9 @@ export function ChatPanel({ conversation, onBack }: ChatPanelProps) {
   const handleAiToggle = useCallback(
     (active: boolean) => {
       if (!conversation) return;
-      setAiStatus((prev) => ({ ...prev, [conversation.id]: active }));
+      setAiStatus(conversation.id, active);
     },
-    [conversation]
+    [conversation, setAiStatus]
   );
 
   if (!conversation) {

@@ -4,6 +4,7 @@ import { Bot } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn, formatConversationTime } from "@/lib/utils";
+import { useChatStore } from "@/stores/chat-store";
 import type { Conversation } from "@/types/chat";
 
 interface ConversationItemProps {
@@ -13,14 +14,18 @@ interface ConversationItemProps {
 }
 
 export function ConversationItem({ conversation, isActive, onClick }: ConversationItemProps) {
-  const { contact, lastMessage, isAiActive } = conversation;
+  const { contact, lastMessage, isAiActive: defaultAiActive } = conversation;
+  const { aiStatus } = useChatStore();
+
+  // Use the store status if available, otherwise fall back to the conversation's default
+  const isAiActive = aiStatus[conversation.id] ?? defaultAiActive;
 
   return (
     <button
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[var(--color-wa-hover)] min-w-0 overflow-hidden",
+        "flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[var(--color-wa-hover)] min-w-0 overflow-hidden cursor-pointer",
         isActive && "bg-[var(--color-wa-hover)]"
       )}
     >
@@ -46,9 +51,11 @@ export function ConversationItem({ conversation, isActive, onClick }: Conversati
         </span>
         {/* AI Indicator */}
         <div className="flex items-center justify-end gap-1.5">
-          {isAiActive && (
-            <Bot className="h-3.5 w-3.5 text-[var(--color-ai-purple)]" />
-          )}
+          <Bot
+            className={`h-5 w-5 ${
+              isAiActive ? "text-[var(--color-wa-green)]" : "text-[var(--color-wa-text-secondary)]"
+            }`}
+          />
         </div>
       </div>
     </button>

@@ -77,14 +77,14 @@ export function ChatHeader({ contact, isAiActive, onAiToggle, onBack }: ChatHead
 
         <div className="flex items-center gap-2 shrink-0">
           <Bot
-            className={`h-4 w-4 ${
-              isAiActive ? "text-[var(--color-ai-purple)]" : "text-[var(--color-wa-text-secondary)]"
+            className={`h-6 w-6 ${
+              isAiActive ? "text-[var(--color-wa-green)]" : "text-[var(--color-wa-text-secondary)]"
             }`}
           />
           <Switch
             checked={isAiActive}
             onCheckedChange={handleSwitchChange}
-            className="data-[state=checked]:bg-[var(--color-ai-purple)]"
+            className="data-[state=checked]:bg-[var(--color-wa-green)]"
           />
         </div>
       </div>
