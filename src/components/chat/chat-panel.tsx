@@ -3,6 +3,7 @@
 import { MessageSquare } from "lucide-react";
 import { useCallback, useState } from "react";
 
+import { createMessage, updateAiStatus } from "@/actions/conversations";
 import { useChatStore } from "@/stores/chat-store";
 import type { Conversation, Message } from "@/types/chat";
 
@@ -28,10 +29,12 @@ export function ChatPanel({ conversation, onBack }: ChatPanelProps) {
     : false;
 
   const handleSend = useCallback(
-    (content: string) => {
+    async (content: string) => {
       if (!conversation) return;
-      const newMessage: Message = {
-        id: `${conversation.id}-local-${Date.now()}`,
+
+      // Crear mensaje local optimista
+      const tempMessage: Message = {
+        id: `temp-${Date.now()}`,
         conversationId: conversation.id,
         content,
         sender: "user",
@@ -39,18 +42,39 @@ export function ChatPanel({ conversation, onBack }: ChatPanelProps) {
         status: "sent",
         isAiGenerated: false,
       };
+
+      // Actualizar UI inmediatamente
       setLocalMessages((prev) => ({
         ...prev,
-        [conversation.id]: [...(prev[conversation.id] ?? []), newMessage],
+        [conversation.id]: [...(prev[conversation.id] ?? []), tempMessage],
       }));
+
+      // Persistir en base de datos
+      const result = await createMessage(conversation.id, content, 'user');
+
+      if (!result.success) {
+        console.error('Failed to create message:', result.error);
+        // Opcional: Mostrar toast de error al usuario
+      }
     },
     [conversation]
   );
 
   const handleAiToggle = useCallback(
-    (active: boolean) => {
+    async (active: boolean) => {
       if (!conversation) return;
+
+      // Actualizar estado local inmediatamente para UX responsive
       setAiStatus(conversation.id, active);
+
+      // Persistir en base de datos
+      const result = await updateAiStatus(conversation.id, active);
+
+      if (!result.success) {
+        console.error('Failed to update AI status:', result.error);
+        // Revertir cambio local si falló
+        setAiStatus(conversation.id, !active);
+      }
     },
     [conversation, setAiStatus]
   );

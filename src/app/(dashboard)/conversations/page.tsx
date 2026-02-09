@@ -1,6 +1,8 @@
+import { getConversationsWithMessages } from "@/actions/conversations";
 import { ConversationsView } from "@/components/chat/conversations-view";
-import { mockConversations } from "@/lib/mock-data";
 
-export default function ConversationsPage() {
-  return <ConversationsView conversations={mockConversations} />;
+export default async function ConversationsPage() {
+  const conversations = await getConversationsWithMessages();
+
+  return <ConversationsView conversations={conversations} />;
 }
